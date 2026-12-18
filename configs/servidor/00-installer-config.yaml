@@ -1,0 +1,18 @@
+# /etc/netplan/00-installer-config.yaml (servidor)
+# This is the network config written by 'subiquity'
+network:
+  ethernets:
+    enp0s3:
+      addresses:
+      - 192.168.20.10/24
+      match:
+        macaddress: 08:00:27:06:da:69
+      nameservers:
+        addresses:
+        - 1.1.1.1
+        search: []
+      routes:
+      - to: default
+        via: 192.168.20.1
+      set-name: enp0s3
+  version: 2
