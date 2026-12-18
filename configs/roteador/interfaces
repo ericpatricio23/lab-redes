@@ -1,0 +1,25 @@
+# /etc/network/interfaces (roteador)
+# This file describes the network interfaces available on your system
+# and how to activate them. For more information, see interfaces(5).
+
+source /etc/network/interfaces.d/*
+
+# The loopback network interface
+auto lo
+iface lo inet loopback
+
+# The primary network interface (NAT do VirtualBox, saida para a internet)
+allow-hotplug enp0s3
+iface enp0s3 inet dhcp
+# This is an autoconfigured IPv6 interface
+iface enp0s3 inet6 auto
+
+# rede dos servidores
+auto enp0s8
+iface enp0s8 inet static
+        address 192.168.20.1/24
+
+# rede dos clientes
+auto enp0s9
+iface enp0s9 inet static
+        address 192.168.10.1/24
