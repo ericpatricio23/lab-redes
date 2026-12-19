@@ -77,6 +77,26 @@ O que é bloqueado é registrado no log com o prefixo `BLOQUEADO:`.
 | `journalctl -k \| grep BLOQUEADO` | linhas com `DPT=22` |
 | Reiniciar as três VMs | tudo continua funcionando |
 
+## Evidências
+
+Capturas de tela do laboratório em funcionamento.
+
+**Cliente: IP por DHCP, resolução de nomes, site e SSH bloqueado**
+
+![Testes no cliente](docs/prints/cliente-testes.png)
+
+**Roteador: regras do firewall e log dos pacotes bloqueados**
+
+![Firewall e log no roteador](docs/prints/roteador-firewall-log.png)
+
+**Servidor: Nginx ativo e respondendo**
+
+![Nginx no servidor](docs/prints/servidor-nginx.png)
+
+**Cliente: ping por IP, resolução do nome e página do site**
+
+![DNS funcionando no cliente](docs/prints/cliente-dns-funcionando.png)
+
 ## Defeitos provocados
 
 O [registro completo](docs/defeitos.md) mostra o sintoma, a investigação, a causa e a solução de cada um.
