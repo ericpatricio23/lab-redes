@@ -37,7 +37,7 @@ As redes `servidores` e `clientes` são redes internas do VirtualBox. Elas não 
 |---|---|---|
 | Roteamento | Roteador | `net.ipv4.ip_forward` (sysctl) |
 | NAT | Roteador | `nftables` (`masquerade`) |
-| Firewall | Roteador | `nftables` (política `drop` no `forward`) |
+| Firewall | Roteador | `nftables` (política `drop` no `forward` e no `input`) |
 | DHCP relay | Roteador | `dnsmasq` (`dhcp-relay`) |
 | DHCP | Servidor | `dnsmasq` |
 | DNS | Servidor | `dnsmasq` (`host-record` e encaminhamento ao `1.1.1.1`) |
@@ -65,6 +65,12 @@ A política padrão do encaminhamento entre redes é **descartar**. Só o que es
 
 O que é bloqueado é registrado no log com o prefixo `BLOQUEADO:`.
 
+### O que chega ao próprio roteador
+
+A cadeia `input` também tem política **descartar**. Só entram o loopback, as respostas de conexões já iniciadas, o ping, o DHCP relay (UDP 67) e a renovação do IP da placa NAT. O SSH do roteador está fechado: ele é administrado pelo console do VirtualBox. Os bloqueios aparecem no log com o prefixo `BLOQUEADO-ROTEADOR:`.
+
+Detalhes e validação em [docs/endurecimento-roteador.md](docs/endurecimento-roteador.md).
+
 ## Testes de validação
 
 | Teste | Resultado esperado |
@@ -74,6 +80,7 @@ O que é bloqueado é registrado no log com o prefixo `BLOQUEADO:`.
 | `wget -qO- http://servidor.lab.internal` | a página do Nginx |
 | `ping ubuntu.com` | 0% de perda (NAT funcionando) |
 | `ssh` do cliente ao servidor | `Connection timed out` |
+| `ssh` do cliente ao roteador | `Connection timed out` |
 | `journalctl -k \| grep BLOQUEADO` | linhas com `DPT=22` |
 | Reiniciar as três VMs | tudo continua funcionando |
 
@@ -97,6 +104,14 @@ Capturas de tela do laboratório em funcionamento.
 
 ![DNS funcionando no cliente](docs/prints/cliente-dns-funcionando.png)
 
+**Cliente: SSH ao roteador bloqueado, com o ping ainda respondendo**
+
+![SSH ao roteador bloqueado](docs/prints/cliente-ssh-roteador-bloqueado.png)
+
+**Roteador: regras da cadeia input e log do bloqueio**
+
+![Cadeia input e log no roteador](docs/prints/roteador-input-log.png)
+
 ## Defeitos provocados
 
 O [registro completo](docs/defeitos.md) mostra o sintoma, a investigação, a causa e a solução de cada um.
@@ -118,7 +133,9 @@ configs/
     ├── lab.conf                  # DHCP e DNS (/etc/dnsmasq.d/)
     └── index.html                # página do site (/var/www/html/)
 docs/
-└── defeitos.md
+├── defeitos.md
+├── endurecimento-roteador.md
+└── prints/       # capturas de tela
 ```
 
 ## Ambiente
@@ -131,6 +148,6 @@ docs/
 ## Observações e melhorias futuras
 
 - O arquivo `00-installer-config.yaml` tem o `macaddress` da placa virtual deste laboratório. Em outra máquina, ele precisa ser trocado.
-- A cadeia `input` do roteador não tem filtro, então o próprio roteador aceita conexões vindas dos clientes. Um próximo passo é fechá-la.
+- O SSH do roteador está fechado e ele é administrado pelo console. Uma melhoria é liberar a porta 22 só para a rede de servidores, com login por chave.
 - Automatizar a montagem com Ansible, para recriar o laboratório com um comando.
 - Acrescentar monitoramento e backup da configuração.
